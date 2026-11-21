@@ -26,6 +26,13 @@ cmake --build build/release -j 4
 
 Pasar siempre un número de trabajos a `-j`: sin número se lanzan tantos compiladores como pueda y se agota la RAM al compilar godot-cpp.
 
+En Windows (generador de Visual Studio, multi-config) el tipo de build se elige al compilar con `--config`, y CMake 4 rechaza el `cmake_minimum_required` antiguo de libzmq, por lo que hay que pasar la política mínima (entre comillas en PowerShell, que si no corta el `3.5` por el punto). La DLL queda en `build/<tipo>/bin/<Config>/` y no en `demo/bin/`; Windows no está probado:
+
+```powershell
+cmake -S . -B build/release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+cmake --build build/release --config Release -j 4
+```
+
 Debug compila contra `template_debug` (la que carga el editor) y Release contra `template_release`. Se puede forzar otra plantilla con `-DGODOTCPP_TARGET=editor`.
 
 libzmq 4.3.5 se compila desde fuentes como biblioteca estática mínima (sin libsodium, norm, pgm, gssapi ni libbsd), por lo que no hay cifrado CURVE. En Linux, libstdc++ y libgcc también se enlazan de forma estática: el `.so` solo depende de `libc` y `libm`.
