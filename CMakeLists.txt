@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(ZmqStream LANGUAGES CXX VERSION 1.0.0)
+project(TsgExtension LANGUAGES CXX VERSION 1.0.0)
 
 include(cmake/build.cmake)
 include(cmake/deps.cmake)
@@ -14,23 +14,26 @@ set(SOURCES
     src/stream/ZmqSubscriber.cpp
 )
 
-add_library(zmqstream SHARED ${SOURCES} ${HEADERS})
+add_library(tsg_extension SHARED ${SOURCES} ${HEADERS})
 
-target_include_directories(zmqstream PRIVATE
+target_include_directories(tsg_extension PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(zmqstream PRIVATE
+target_link_libraries(tsg_extension PRIVATE
     godot::cpp
-    PkgConfig::ZMQ
+    libzmq-static
 )
+
+# libstdc++ y libgcc van dentro de la biblioteca: solo depende de libc.
+target_link_options(tsg_extension PRIVATE -static-libstdc++ -static-libgcc)
 
 get_target_property(GODOTCPP_SUFFIX godot-cpp GODOTCPP_SUFFIX)
 
-# El nombre debe coincidir con las rutas de demo/bin/zmq_stream.gdextension.
-set_target_properties(zmqstream PROPERTIES
+# El nombre debe coincidir con las rutas de demo/bin/tsg_extension.gdextension.
+set_target_properties(tsg_extension PROPERTIES
     PREFIX "lib"
-    OUTPUT_NAME "zmqstream${GODOTCPP_SUFFIX}"
+    OUTPUT_NAME "tsg_extension${GODOTCPP_SUFFIX}"
     LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/demo/bin>"
     POSITION_INDEPENDENT_CODE ON
 )

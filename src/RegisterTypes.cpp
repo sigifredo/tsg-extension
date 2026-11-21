@@ -8,7 +8,7 @@
 
 using namespace godot;
 
-void initializeZmqStreamModule(ModuleInitializationLevel level)
+void initializeTsgExtensionModule(ModuleInitializationLevel level)
 {
     if (level != MODULE_INITIALIZATION_LEVEL_SCENE)
         return;
@@ -16,7 +16,7 @@ void initializeZmqStreamModule(ModuleInitializationLevel level)
     ClassDB::register_class<ZmqSubscriber>();
 }
 
-void uninitializeZmqStreamModule(ModuleInitializationLevel level)
+void uninitializeTsgExtensionModule(ModuleInitializationLevel level)
 {
     if (level != MODULE_INITIALIZATION_LEVEL_SCENE)
         return;
@@ -24,12 +24,12 @@ void uninitializeZmqStreamModule(ModuleInitializationLevel level)
 
 extern "C"
 {
-    GDExtensionBool GDE_EXPORT ZmqStreamInit(GDExtensionInterfaceGetProcAddress getProcAddress, const GDExtensionClassLibraryPtr library, GDExtensionInitialization *initialization)
+    GDExtensionBool GDE_EXPORT TsgExtensionInit(GDExtensionInterfaceGetProcAddress getProcAddress, const GDExtensionClassLibraryPtr library, GDExtensionInitialization *initialization)
     {
         GDExtensionBinding::InitObject initObject(getProcAddress, library, initialization);
 
-        initObject.register_initializer(initializeZmqStreamModule);
-        initObject.register_terminator(uninitializeZmqStreamModule);
+        initObject.register_initializer(initializeTsgExtensionModule);
+        initObject.register_terminator(uninitializeTsgExtensionModule);
         initObject.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE);
 
         return initObject.init();

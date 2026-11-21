@@ -9,13 +9,13 @@
  *
  * @param level Nivel de inicialización que se está procesando.
  */
-void initializeZmqStreamModule(godot::ModuleInitializationLevel level);
+void initializeTsgExtensionModule(godot::ModuleInitializationLevel level);
 
 /**
  * Libera los recursos de la extensión al descargar el nivel SCENE.
  *
  * @param level Nivel de inicialización que se está procesando.
  */
-void uninitializeZmqStreamModule(godot::ModuleInitializationLevel level);
+void uninitializeTsgExtensionModule(godot::ModuleInitializationLevel level);
 
 #endif

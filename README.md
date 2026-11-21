@@ -1,4 +1,4 @@
-# pp-extension
+# TSG Extension
 
 Extensión GDExtension para Godot 4.5 que recibe mensajes de un socket ZeroMQ SUB y los entrega a GDScript mediante señales. El demo incluido transmite video como JPEG por ZMQ PUB/SUB.
 
@@ -6,7 +6,7 @@ Extensión GDExtension para Godot 4.5 que recibe mensajes de un socket ZeroMQ SU
 
 - Godot 4.5
 - CMake 3.16 o superior y un compilador con soporte de C++23
-- `libzmq` con su archivo `pkg-config` (en Debian, `libzmq3-dev`)
+- Conexión a internet en el primer build: libzmq se descarga y se enlaza de forma estática, sin dependencias de bibliotecas del sistema
 - Submódulo `godot-cpp` (rama 4.5)
 
 ## Compilación
@@ -14,17 +14,17 @@ Extensión GDExtension para Godot 4.5 que recibe mensajes de un socket ZeroMQ SU
 ```bash
 git submodule update --init
 cmake -S . -B build/debug
-cmake --build build/debug -j
+cmake --build build/debug -j 8
 ```
 
 Para la plantilla de exportación:
 
 ```bash
 cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release
-cmake --build build/release -j
+cmake --build build/release -j 8
 ```
 
-Debug compila contra `template_debug` (la que carga el editor) y Release contra `template_release`. Se puede forzar otra plantilla con `-DGODOTCPP_TARGET=editor`. La biblioteca resultante se escribe en `demo/bin/` con el nombre que espera `demo/bin/zmq_stream.gdextension`. Hoy solo declara Linux x86_64.
+Debug compila contra `template_debug` (la que carga el editor) y Release contra `template_release`. Se puede forzar otra plantilla con `-DGODOTCPP_TARGET=editor`. La biblioteca resultante se escribe en `demo/bin/` con el nombre que espera `demo/bin/tsg_extension.gdextension`. Hoy solo declara Linux x86_64.
 
 ## Nodo `ZmqSubscriber`
 
@@ -76,7 +76,7 @@ python tools/PublishJpeg.py --camera --fps 15        # requiere opencv-python-he
 
 ```
 include/            cabeceras (.hpp)
-src/                implementación; RegisterTypes.cpp contiene el punto de entrada ZmqStreamInit
+src/                implementación; RegisterTypes.cpp contiene el punto de entrada TsgExtensionInit
 cmake/              opciones de build y dependencias
 demo/               proyecto Godot de prueba
 godot-cpp/          submódulo
