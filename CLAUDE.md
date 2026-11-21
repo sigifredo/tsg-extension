@@ -4,18 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es
 
-Extensión GDExtension para Godot 4.5 (C++23, godot-cpp como submódulo en la rama 4.5). Expone el nodo `ZmqSubscriber`, que recibe mensajes de un socket ZeroMQ SUB (libzmq, C-API) y los entrega a GDScript por señales. El caso de uso del demo es transmitir video como JPEG por ZMQ PUB/SUB.
+Extensión GDExtension para Godot 4.5 (C++23, godot-cpp como submódulo en la rama 4.5). Expone el nodo `ZmqSubscriber`, que recibe mensajes de un socket ZeroMQ SUB (libzmq, C-API) y los entrega a GDScript por señales, y la clase `TsgExtension`, con la versión de la extensión y de libzmq. El caso de uso del demo es transmitir video como JPEG por ZMQ PUB/SUB.
 
 ## Comandos
 
 ```bash
 git submodule update --init          # godot-cpp (necesario la primera vez)
 cmake -S . -B build/debug            # Debug por defecto -> godot-cpp template_debug
-cmake --build build/debug -j4   # no usar -j sin número: agota la RAM
+cmake --build build/debug -j 4   # nunca -j sin número: agota la RAM
 cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release   # template_release
+cmake --build build/release -j 4
 ```
 
-- libzmq 4.3.5 se descarga (FetchContent, necesita red la primera vez) y se compila estática y mínima (sin libsodium, norm, pgm, gssapi ni libbsd); en Linux libstdc++/libgcc también se enlazan estáticas: el `.so` solo depende de libc y libm. No hace falta instalar `libzmq` (tampoco `brew install zeromq` en macOS).
+- libzmq 4.3.5 se descarga (FetchContent, necesita red la primera vez) y se compila estática y mínima (sin libsodium, norm, pgm, gssapi ni libbsd); en Linux libstdc++/libgcc también se enlazan estáticas: el `.so` solo depende de libc y libm. No se instala `libzmq` del sistema.
 - La biblioteca se escribe directamente en `demo/bin/` como `libtsg_extension.<plataforma>.<template>.<arch>.<so|dylib>` (Linux `.so`, macOS `.dylib`). Ese nombre debe coincidir con `demo/bin/tsg_extension.gdextension`; `GODOTCPP_SUFFIX` lo define godot-cpp. Los `.so` y `.dylib` están en `.gitignore`.
 - `GODOTCPP_TARGET` se deriva del tipo de build; se puede forzar con `-DGODOTCPP_TARGET=editor`.
 - No hay tests ni linter configurados.
@@ -27,7 +28,8 @@ cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release   # template_release
 
 ## Arquitectura
 
-- `src/RegisterTypes.cpp`: punto de entrada `TsgExtensionInit` (debe coincidir con `entry_symbol` del `.gdextension`); registra las clases en el nivel `SCENE`. Una clase nueva se registra aquí.
+- `src/RegisterTypes.cpp`: punto de entrada `TsgExtensionInit` (debe coincidir con `entry_symbol` del `.gdextension`); registra las clases (`TsgExtension`, `ZmqSubscriber`) en el nivel `SCENE`. Una clase nueva se registra aquí.
+- `src/TsgExtension.cpp`: métodos estáticos `get_version()` (de `PROJECT_VERSION`) y `get_libzmq_version()` (de `zmq_version()`).
 - `src/stream/ZmqSubscriber.cpp`: modelo de hilos que condiciona cualquier cambio:
   - El contexto ZMQ se crea en `start()` y se destruye en `stop()`. El socket se crea, usa y cierra únicamente dentro de `runThread` (hilo propio). El hilo recibe copias de la configuración; nunca lee propiedades del nodo.
   - El hilo de red solo escribe en `messages_` y `errors_` bajo `mutex_`. Los tipos de Godot (`String`, `PackedByteArray`) y `emit_signal` se usan solo en `_process`, en el hilo principal (máximo `MaxMessagesPerFrame` por frame).
@@ -40,7 +42,7 @@ cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release   # template_release
 
 ## Versión
 
-La versión vive solo en `project(... VERSION)` de `CMakeLists.txt`; `include/Version.hpp.in` genera `Version.hpp` en el directorio de build y `TsgExtension` (`get_version()`, `get_libzmq_version()`) la expone a GDScript. Al cambiarla, actualizar `CHANGELOG.md` (Keep a Changelog) y crear el tag `vX.Y.Z`. Se mantiene en 0.x hasta probar en Linux, Windows y macOS.
+La versión vive solo en `project(... VERSION)` de `CMakeLists.txt`; `include/Version.hpp.in` genera `Version.hpp` en el directorio de build y `TsgExtension` (`get_version()`, `get_libzmq_version()`) la expone a GDScript. Al cambiarla, actualizar `CHANGELOG.md` (Keep a Changelog, SemVer) y crear el tag `vX.Y.Z`. La documentación describe solo el estado actual; el historial va únicamente en `CHANGELOG.md`.
 
 ## Convenciones (del proyecto)
 

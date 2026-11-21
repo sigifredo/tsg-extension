@@ -6,8 +6,6 @@ El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.c
 
 La versión 1.0.0 no se publicará hasta probar la extensión en Linux, Windows y macOS; mientras tanto se usan versiones 0.x.
 
-## [Unreleased]
-
 ## [0.9.0]
 
 ### Añadido

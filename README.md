@@ -5,37 +5,43 @@ Extensión GDExtension para Godot 4.5 que recibe mensajes de un socket ZeroMQ SU
 ## Requisitos
 
 - Godot 4.5
-- CMake 3.16 o superior y un compilador con soporte de C++23
-- Conexión a internet en el primer build: libzmq se descarga y se enlaza de forma estática, sin dependencias de bibliotecas del sistema
+- CMake 3.16 o superior, `git` y un compilador con soporte de C++23
 - Submódulo `godot-cpp` (rama 4.5)
+- Conexión a internet en el primer build, para descargar libzmq (no hace falta instalarlo)
 
 ## Compilación
 
 ```bash
 git submodule update --init
 cmake -S . -B build/debug
-cmake --build build/debug -j 8
+cmake --build build/debug -j 4
 ```
 
 Para la plantilla de exportación:
 
 ```bash
 cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release
-cmake --build build/release -j 8
+cmake --build build/release -j 4
 ```
 
-Debug compila contra `template_debug` (la que carga el editor) y Release contra `template_release`. Se puede forzar otra plantilla con `-DGODOTCPP_TARGET=editor`. La biblioteca resultante se escribe en `demo/bin/` con el nombre que espera `demo/bin/tsg_extension.gdextension`. Hoy solo declara Linux x86_64.
+Pasar siempre un número de trabajos a `-j`: sin número se lanzan tantos compiladores como pueda y se agota la RAM al compilar godot-cpp.
+
+Debug compila contra `template_debug` (la que carga el editor) y Release contra `template_release`. Se puede forzar otra plantilla con `-DGODOTCPP_TARGET=editor`.
+
+libzmq 4.3.5 se compila desde fuentes como biblioteca estática mínima (sin libsodium, norm, pgm, gssapi ni libbsd), por lo que no hay cifrado CURVE. En Linux, libstdc++ y libgcc también se enlazan de forma estática: el `.so` solo depende de `libc` y `libm`.
+
+La biblioteca se escribe en `demo/bin/` como `libtsg_extension.<plataforma>.<template>.<arch>.<so|dylib>`, el nombre que espera `demo/bin/tsg_extension.gdextension`. Ese archivo declara Linux y macOS, ambos en x86_64 y arm64; Windows no está declarado. Solo Linux x86_64 está probado.
 
 ## Versión
 
-La versión (SemVer, hoy 0.9.0; la 1.0.0 llegará tras probar en Linux, Windows y macOS) se define solo en `project(... VERSION x.y.z)` de `CMakeLists.txt`. CMake genera `Version.hpp` con ella y la clase `TsgExtension` la expone a GDScript:
+La versión (SemVer) se define solo en `project(... VERSION x.y.z)` de `CMakeLists.txt`. CMake genera `Version.hpp` con ella y la clase `TsgExtension` la expone a GDScript:
 
 ```gdscript
-print(TsgExtension.get_version())         # "0.9.0"
-print(TsgExtension.get_libzmq_version())  # "4.3.5"
+print(TsgExtension.get_version())         # p. ej. "0.9.0"
+print(TsgExtension.get_libzmq_version())  # versión de libzmq enlazada, p. ej. "4.3.5"
 ```
 
-Los cambios se documentan en `CHANGELOG.md` y cada versión publicada lleva un tag anotado `vX.Y.Z`.
+El historial de cambios está en `CHANGELOG.md` y cada versión publicada lleva un tag anotado `vX.Y.Z`.
 
 ## Nodo `ZmqSubscriber`
 
@@ -86,9 +92,10 @@ python tools/PublishJpeg.py --camera --fps 15        # requiere opencv-python-he
 ## Estructura
 
 ```
-include/            cabeceras (.hpp)
+include/            cabeceras (.hpp) y Version.hpp.in (plantilla de la versión)
 src/                implementación; RegisterTypes.cpp contiene el punto de entrada TsgExtensionInit
-cmake/              opciones de build y dependencias
+cmake/              opciones de build (build.cmake) y dependencias (deps.cmake)
 demo/               proyecto Godot de prueba
 godot-cpp/          submódulo
+CHANGELOG.md        historial de versiones
 ```
