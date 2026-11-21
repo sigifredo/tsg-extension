@@ -25,8 +25,10 @@ target_link_libraries(tsg_extension PRIVATE
     libzmq-static
 )
 
-# libstdc++ y libgcc van dentro de la biblioteca: solo depende de libc.
-target_link_options(tsg_extension PRIVATE -static-libstdc++ -static-libgcc)
+# En Linux, libstdc++ y libgcc van dentro de la biblioteca: solo depende de libc.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_link_options(tsg_extension PRIVATE -static-libstdc++ -static-libgcc)
+endif()
 
 get_target_property(GODOTCPP_SUFFIX godot-cpp GODOTCPP_SUFFIX)
 

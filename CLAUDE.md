@@ -11,12 +11,12 @@ Extensión GDExtension para Godot 4.5 (C++23, godot-cpp como submódulo en la ra
 ```bash
 git submodule update --init          # godot-cpp (necesario la primera vez)
 cmake -S . -B build/debug            # Debug por defecto -> godot-cpp template_debug
-cmake --build build/debug -j 8
+cmake --build build/debug -j4   # no usar -j sin número: agota la RAM
 cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release   # template_release
 ```
 
-- libzmq 4.3.5 se descarga (FetchContent, necesita red la primera vez) y se compila estática y mínima (sin libsodium, norm, pgm, gssapi ni libbsd), y libstdc++/libgcc se enlazan estáticas: el `.so` solo depende de libc y libm. No hace falta instalar `libzmq`.
-- La biblioteca se escribe directamente en `demo/bin/` como `libtsg_extension.linux.<template>.x86_64.so`. Ese nombre debe coincidir con `demo/bin/tsg_extension.gdextension`; `GODOTCPP_SUFFIX` lo define godot-cpp. Los `.so` están en `.gitignore`.
+- libzmq 4.3.5 se descarga (FetchContent, necesita red la primera vez) y se compila estática y mínima (sin libsodium, norm, pgm, gssapi ni libbsd); en Linux libstdc++/libgcc también se enlazan estáticas: el `.so` solo depende de libc y libm. No hace falta instalar `libzmq` (tampoco `brew install zeromq` en macOS).
+- La biblioteca se escribe directamente en `demo/bin/` como `libtsg_extension.<plataforma>.<template>.<arch>.<so|dylib>` (Linux `.so`, macOS `.dylib`). Ese nombre debe coincidir con `demo/bin/tsg_extension.gdextension`; `GODOTCPP_SUFFIX` lo define godot-cpp. Los `.so` y `.dylib` están en `.gitignore`.
 - `GODOTCPP_TARGET` se deriva del tipo de build; se puede forzar con `-DGODOTCPP_TARGET=editor`.
 - No hay tests ni linter configurados.
 - Probar el demo: abrir `demo/` en Godot 4.5 y ejecutar en paralelo el publicador de prueba (el endpoint por defecto de ambos lados es `tcp://127.0.0.1:5555`; el suscriptor hace `connect`, el publicador hace `bind`):

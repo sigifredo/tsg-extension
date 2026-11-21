@@ -6,3 +6,6 @@ demo/bin/*.so
 .godot/
 build/
 tools/
+demo/bin/*.dylib
+build.log
+.DS_Store
