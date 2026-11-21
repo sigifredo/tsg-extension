@@ -1,23 +1,32 @@
 cmake_minimum_required(VERSION 3.16)
-project(TsgExtension LANGUAGES CXX VERSION 1.0.0)
+project(TsgExtension LANGUAGES CXX VERSION 0.9.0)
 
 include(cmake/build.cmake)
 include(cmake/deps.cmake)
 
 set(HEADERS
     include/RegisterTypes.hpp
+    include/TsgExtension.hpp
     include/stream/ZmqSubscriber.hpp
 )
 
 set(SOURCES
     src/RegisterTypes.cpp
+    src/TsgExtension.cpp
     src/stream/ZmqSubscriber.cpp
+)
+
+# Genera Version.hpp con la versión de project(); es la única fuente de la versión.
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/Version.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/include/Version.hpp
 )
 
 add_library(tsg_extension SHARED ${SOURCES} ${HEADERS})
 
 target_include_directories(tsg_extension PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_BINARY_DIR}/include
 )
 
 target_link_libraries(tsg_extension PRIVATE

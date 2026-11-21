@@ -26,6 +26,17 @@ cmake --build build/release -j 8
 
 Debug compila contra `template_debug` (la que carga el editor) y Release contra `template_release`. Se puede forzar otra plantilla con `-DGODOTCPP_TARGET=editor`. La biblioteca resultante se escribe en `demo/bin/` con el nombre que espera `demo/bin/tsg_extension.gdextension`. Hoy solo declara Linux x86_64.
 
+## Versión
+
+La versión (SemVer, hoy 0.9.0; la 1.0.0 llegará tras probar en Linux, Windows y macOS) se define solo en `project(... VERSION x.y.z)` de `CMakeLists.txt`. CMake genera `Version.hpp` con ella y la clase `TsgExtension` la expone a GDScript:
+
+```gdscript
+print(TsgExtension.get_version())         # "0.9.0"
+print(TsgExtension.get_libzmq_version())  # "4.3.5"
+```
+
+Los cambios se documentan en `CHANGELOG.md` y cada versión publicada lleva un tag anotado `vX.Y.Z`.
+
 ## Nodo `ZmqSubscriber`
 
 Hereda de `Node`. Recibe en un hilo propio y emite las señales en el hilo principal, durante `_process`.

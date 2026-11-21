@@ -1,5 +1,6 @@
 // own
 #include <RegisterTypes.hpp>
+#include <TsgExtension.hpp>
 #include <stream/ZmqSubscriber.hpp>
 
 // godot
@@ -13,6 +14,7 @@ void initializeTsgExtensionModule(ModuleInitializationLevel level)
     if (level != MODULE_INITIALIZATION_LEVEL_SCENE)
         return;
 
+    ClassDB::register_class<TsgExtension>();
     ClassDB::register_class<ZmqSubscriber>();
 }
 

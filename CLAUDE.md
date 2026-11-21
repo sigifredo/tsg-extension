@@ -38,6 +38,10 @@ cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release   # template_release
 - `demo/`: proyecto Godot. `Main.gd` conecta `message_received` a `VideoView.push_jpeg`, que decodifica el JPEG y reutiliza el `ImageTexture` si el tamaño no cambia.
 - `tmp/` está en `.gitignore` (borradores, p. ej. `titeres.cpp`); no es parte del build.
 
+## Versión
+
+La versión vive solo en `project(... VERSION)` de `CMakeLists.txt`; `include/Version.hpp.in` genera `Version.hpp` en el directorio de build y `TsgExtension` (`get_version()`, `get_libzmq_version()`) la expone a GDScript. Al cambiarla, actualizar `CHANGELOG.md` (Keep a Changelog) y crear el tag `vX.Y.Z`. Se mantiene en 0.x hasta probar en Linux, Windows y macOS.
+
 ## Convenciones (del proyecto)
 
 - Cabeceras en `include/` con extensión `.hpp`, guardas `#ifndef`/`#define`/`#endif`, Doxygen, strings con comillas dobles. Los includes se agrupan con comentarios (`// own`, `// godot`, `// std`, `// zmq`) y se resuelven desde `include/` (p. ej. `<stream/ZmqSubscriber.hpp>`).

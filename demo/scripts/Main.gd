@@ -6,6 +6,7 @@ extends Node3D
 
 
 func _ready() -> void:
+	print('TSG Extension ', TsgExtension.get_version(), ' (libzmq ', TsgExtension.get_libzmq_version(), ')')
 	_subscriber.message_received.connect(_on_message_received)
 	_subscriber.error_occurred.connect(_on_error_occurred)
 

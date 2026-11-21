@@ -1,0 +1,23 @@
+# Changelog
+
+Todos los cambios notables de este proyecto se documentan en este archivo.
+
+El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
+
+La versión 1.0.0 no se publicará hasta probar la extensión en Linux, Windows y macOS; mientras tanto se usan versiones 0.x.
+
+## [Unreleased]
+
+## [0.9.0]
+
+### Añadido
+
+- Nodo `ZmqSubscriber`: recibe mensajes de un socket ZeroMQ SUB en un hilo propio y los entrega a GDScript por las señales `message_received` y `error_occurred`, con cola acotada (`max_queue`) y contador de mensajes descartados.
+- Clase `TsgExtension` con los métodos estáticos `get_version()` y `get_libzmq_version()`; la versión se define solo en `project()` de `CMakeLists.txt` y se propaga mediante `Version.hpp` generado.
+- Demo en `demo/` que muestra video JPEG recibido por ZMQ PUB/SUB.
+- Declaración de bibliotecas para Linux y macOS (x86_64 y arm64) en `tsg_extension.gdextension`; solo Linux x86_64 está probado.
+
+### Cambiado
+
+- El proyecto pasa a llamarse **TSG Extension** (antes `zmq_stream`): archivo `.gdextension`, símbolo de entrada `TsgExtensionInit`, target de CMake y biblioteca `libtsg_extension`.
+- libzmq 4.3.5 se descarga con FetchContent y se enlaza de forma estática y mínima; en Linux libstdc++ y libgcc también van estáticas, por lo que la biblioteca solo depende de libc y libm.
