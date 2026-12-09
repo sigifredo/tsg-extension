@@ -36,9 +36,11 @@ target_link_libraries(tsg_extension PRIVATE
     libzmq-static
 )
 
-# En Linux, libstdc++ y libgcc van dentro de la biblioteca: solo depende de libc.
+# En Linux, libstdc++ y libgcc van dentro de la biblioteca: solo depende de libc. Con --exclude-libs los símbolos de las
+# bibliotecas estáticas (libstdc++, libgcc, libzmq, godot-cpp) no se exportan: si se exportaran, el cargador los mezclaría con los
+# de la libstdc++ del proceso anfitrión y libzmq se caería al formatear texto con iostream en cuanto se abre una conexión.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_link_options(tsg_extension PRIVATE -static-libstdc++ -static-libgcc)
+    target_link_options(tsg_extension PRIVATE -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL)
 endif()
 
 get_target_property(GODOTCPP_SUFFIX godot-cpp GODOTCPP_SUFFIX)

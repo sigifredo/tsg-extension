@@ -12,6 +12,10 @@ La versión 1.0.0 no se publicará hasta probar la extensión en Linux, Windows 
 
 - Nodo `ZmqPublisher`: publica mensajes `[topic][payload]` por un socket ZeroMQ PUB desde un hilo propio. `send(topic, payload)` copia y encola el mensaje; la cola está acotada (`max_queue`, descarta el más antiguo) y hay contador de descartados y señal `error_occurred`.
 
+### Corregido
+
+- En Linux, la biblioteca ya no exporta los símbolos de libstdc++, libgcc, libzmq ni godot-cpp (`--exclude-libs`). Al exportarlos, el cargador los mezclaba con los de la libstdc++ del proceso anfitrión y libzmq se caía con un fallo de segmentación al formatear texto con iostream en cuanto se establecía una conexión (por ejemplo al aceptar un suscriptor en un `ZmqPublisher` o al conectar un `ZmqSubscriber` con un publicador vivo).
+
 ## [0.9.0]
 
 ### Añadido
