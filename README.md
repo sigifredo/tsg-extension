@@ -37,11 +37,24 @@ La biblioteca se escribe en `demo/bin/` como `libtsg_extension.<plataforma>.<tem
 La versión (SemVer) se define solo en `project(... VERSION x.y.z)` de `CMakeLists.txt`. CMake genera `Version.hpp` con ella y la clase `TsgExtension` la expone a GDScript:
 
 ```gdscript
-print(TsgExtension.get_version())         # p. ej. "0.9.0"
+print(TsgExtension.get_version())         # p. ej. "0.10.0"
 print(TsgExtension.get_libzmq_version())  # versión de libzmq enlazada, p. ej. "4.3.5"
 ```
 
 El historial de cambios está en `CHANGELOG.md` y cada versión publicada lleva un tag anotado `vX.Y.Z`.
+
+## Nodo `ZmqPublisher`
+
+Hereda de `Node`. Publica en un hilo propio mensajes de dos frames, `[topic][payload]`, el mismo framing que recibe `ZmqSubscriber`.
+
+| Propiedad     | Por defecto     | Descripción                                                          |
+| ------------- | --------------- | -------------------------------------------------------------------- |
+| `endpoint`    | `tcp://*:5556`  | Dirección ZeroMQ                                                     |
+| `bind_socket` | `true`          | `true` hace `bind`, `false` hace `connect`                           |
+| `max_queue`   | `2`             | Mensajes pendientes máximos; al excederlo se descarta el más antiguo |
+| `auto_start`  | `false`         | Inicia en `_ready`                                                   |
+
+Métodos: `start()`, `stop()`, `is_running()`, `get_dropped_count()`, `send(topic: String, payload: PackedByteArray)`. Señal: `error_occurred(message: String)`. La configuración se captura en `start()`.
 
 ## Nodo `ZmqSubscriber`
 

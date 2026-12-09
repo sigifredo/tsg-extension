@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(TsgExtension LANGUAGES CXX VERSION 0.9.0)
+project(TsgExtension LANGUAGES CXX VERSION 0.10.0)
 
 include(cmake/build.cmake)
 include(cmake/deps.cmake)
@@ -7,12 +7,14 @@ include(cmake/deps.cmake)
 set(HEADERS
     include/RegisterTypes.hpp
     include/TsgExtension.hpp
+    include/stream/ZmqPublisher.hpp
     include/stream/ZmqSubscriber.hpp
 )
 
 set(SOURCES
     src/RegisterTypes.cpp
     src/TsgExtension.cpp
+    src/stream/ZmqPublisher.cpp
     src/stream/ZmqSubscriber.cpp
 )
 

@@ -6,6 +6,12 @@ El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.c
 
 La versión 1.0.0 no se publicará hasta probar la extensión en Linux, Windows y macOS; mientras tanto se usan versiones 0.x.
 
+## [0.10.0]
+
+### Añadido
+
+- Nodo `ZmqPublisher`: publica mensajes `[topic][payload]` por un socket ZeroMQ PUB desde un hilo propio. `send(topic, payload)` copia y encola el mensaje; la cola está acotada (`max_queue`, descarta el más antiguo) y hay contador de descartados y señal `error_occurred`.
+
 ## [0.9.0]
 
 ### Añadido

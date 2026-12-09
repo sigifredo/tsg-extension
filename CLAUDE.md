@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es
 
-Extensión GDExtension para Godot 4.5 (C++23, godot-cpp como submódulo en la rama 4.5). Expone el nodo `ZmqSubscriber`, que recibe mensajes de un socket ZeroMQ SUB (libzmq, C-API) y los entrega a GDScript por señales, y la clase `TsgExtension`, con la versión de la extensión y de libzmq. El caso de uso del demo es transmitir video como JPEG por ZMQ PUB/SUB.
+Extensión GDExtension para Godot 4.5 (C++23, godot-cpp como submódulo en la rama 4.5). Expone el nodo `ZmqSubscriber`, que recibe mensajes de un socket ZeroMQ SUB (libzmq, C-API) y los entrega a GDScript por señales, el nodo `ZmqPublisher`, que publica por un socket PUB lo que GDScript le entrega con `send()`, y la clase `TsgExtension`, con la versión de la extensión y de libzmq. El caso de uso del demo es transmitir video como JPEG por ZMQ PUB/SUB.
 
 ## Comandos
 
@@ -28,8 +28,9 @@ cmake --build build/release -j 4
 
 ## Arquitectura
 
-- `src/RegisterTypes.cpp`: punto de entrada `TsgExtensionInit` (debe coincidir con `entry_symbol` del `.gdextension`); registra las clases (`TsgExtension`, `ZmqSubscriber`) en el nivel `SCENE`. Una clase nueva se registra aquí.
+- `src/RegisterTypes.cpp`: punto de entrada `TsgExtensionInit` (debe coincidir con `entry_symbol` del `.gdextension`); registra las clases (`TsgExtension`, `ZmqPublisher`, `ZmqSubscriber`) en el nivel `SCENE`. Una clase nueva se registra aquí.
 - `src/TsgExtension.cpp`: métodos estáticos `get_version()` (de `PROJECT_VERSION`) y `get_libzmq_version()` (de `zmq_version()`).
+- `src/stream/ZmqPublisher.cpp`: mismo modelo de hilos que el suscriptor, al revés. `send(topic, payload)` copia el payload en el hilo principal y lo encola bajo `mutex_` (descarta el más antiguo al superar `max_queue`; `dropped_`) y despierta el hilo con `condition_`; el hilo crea el socket PUB (`SNDHWM = max_queue * 2`, `LINGER = 0`), envía `[topic][payload]` con `ZMQ_DONTWAIT` y es el único que lo cierra. `send` no hace nada si no está activo. Los errores se emiten como `error_occurred` en `_process`. La configuración (`endpoint`, `bind_socket`, `max_queue`) se captura en `start()`.
 - `src/stream/ZmqSubscriber.cpp`: modelo de hilos que condiciona cualquier cambio:
   - El contexto ZMQ se crea en `start()` y se destruye en `stop()`. El socket se crea, usa y cierra únicamente dentro de `runThread` (hilo propio). El hilo recibe copias de la configuración; nunca lee propiedades del nodo.
   - El hilo de red solo escribe en `messages_` y `errors_` bajo `mutex_`. Los tipos de Godot (`String`, `PackedByteArray`) y `emit_signal` se usan solo en `_process`, en el hilo principal (máximo `MaxMessagesPerFrame` por frame).
