@@ -4,9 +4,16 @@ project(TsgExtension LANGUAGES CXX VERSION 0.10.0)
 include(cmake/build.cmake)
 include(cmake/deps.cmake)
 
+# ActivityGuard usa Foundation en macOS (App Nap), así que allí se compila un .mm.
+if(APPLE)
+    enable_language(OBJCXX)
+    set(CMAKE_OBJCXX_STANDARD 23)
+endif()
+
 set(HEADERS
     include/RegisterTypes.hpp
     include/TsgExtension.hpp
+    include/platform/ActivityGuard.hpp
     include/stream/ZmqPublisher.hpp
     include/stream/ZmqSubscriber.hpp
 )
@@ -17,6 +24,12 @@ set(SOURCES
     src/stream/ZmqPublisher.cpp
     src/stream/ZmqSubscriber.cpp
 )
+
+if(APPLE)
+    list(APPEND SOURCES src/platform/ActivityGuard.mm)
+else()
+    list(APPEND SOURCES src/platform/ActivityGuard.cpp)
+endif()
 
 # Genera Version.hpp con la versión de project(); es la única fuente de la versión.
 configure_file(
@@ -35,6 +48,11 @@ target_link_libraries(tsg_extension PRIVATE
     godot::cpp
     libzmq-static
 )
+
+if(APPLE)
+    set_source_files_properties(src/platform/ActivityGuard.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
+    target_link_libraries(tsg_extension PRIVATE "-framework Foundation")
+endif()
 
 # En Linux, libstdc++ y libgcc van dentro de la biblioteca: solo depende de libc. Con --exclude-libs los símbolos de las
 # bibliotecas estáticas (libstdc++, libgcc, libzmq, godot-cpp) no se exportan: si se exportaran, el cargador los mezclaría con los

@@ -130,6 +130,9 @@ void ZmqPublisher::start()
         errors_.clear();
     }
 
+    // Sin esto macOS adormece el proceso cuando su ventana queda oculta o sin foco y el flujo se degrada.
+    activity_ = std::make_unique<ActivityGuard>("ZmqPublisher activo");
+
     dropped_ = 0;
     sent_ = 0;
     stopRequested_ = false;
@@ -163,6 +166,7 @@ void ZmqPublisher::stop()
         context_ = nullptr;
     }
 
+    activity_.reset();
     alive_ = false;
 }
 

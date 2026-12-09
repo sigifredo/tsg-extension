@@ -1,6 +1,9 @@
 #ifndef STREAM_ZMQPUBLISHER_HPP
 #define STREAM_ZMQPUBLISHER_HPP
 
+// own
+#include <platform/ActivityGuard.hpp>
+
 // godot
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -12,6 +15,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -91,6 +95,7 @@ private:
         std::string topic;
     };
 
+    std::unique_ptr<ActivityGuard> activity_;
     std::atomic<bool> alive_;
     bool autoStart_;
     bool bindSocket_;

@@ -44,7 +44,7 @@ La biblioteca se escribe en `demo/bin/` como `libtsg_extension.<plataforma>.<tem
 La versión (SemVer) se define solo en `project(... VERSION x.y.z)` de `CMakeLists.txt`. CMake genera `Version.hpp` con ella y la clase `TsgExtension` la expone a GDScript:
 
 ```gdscript
-print(TsgExtension.get_version())         # p. ej. "0.10.0"
+print(TsgExtension.get_version())         # p. ej. "0.11.0"
 print(TsgExtension.get_libzmq_version())  # versión de libzmq enlazada, p. ej. "4.3.5"
 ```
 
@@ -93,6 +93,10 @@ func _ready() -> void:
 func _on_message_received(topic: String, payload: PackedByteArray) -> void:
 	pass
 ```
+
+## macOS: App Nap
+
+Mientras un `ZmqPublisher` o un `ZmqSubscriber` está activo (entre `start()` y `stop()`), la extensión mantiene en macOS una actividad de `NSProcessInfo` con latencia crítica. Así App Nap no espacia los temporizadores ni los hilos de una aplicación con la ventana oculta o sin foco. No evita que Godot deje de dibujar una ventana totalmente tapada: un publicador que toma sus cuadros del viewport necesita que la ventana se siga dibujando. En las demás plataformas no hace nada.
 
 ## Demo
 
