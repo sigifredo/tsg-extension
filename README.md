@@ -61,7 +61,7 @@ Hereda de `Node`. Publica en un hilo propio mensajes de dos frames, `[topic][pay
 | `max_queue`   | `2`             | Mensajes pendientes máximos; al excederlo se descarta el más antiguo |
 | `auto_start`  | `false`         | Inicia en `_ready`                                                   |
 
-Métodos: `start()`, `stop()`, `is_running()`, `get_dropped_count()`, `send(topic: String, payload: PackedByteArray)`. Señal: `error_occurred(message: String)`. La configuración se captura en `start()`.
+Métodos: `start()`, `stop()`, `is_running()`, `get_dropped_count()`, `get_sent_count()` (mensajes que el hilo entregó a ZeroMQ desde el último `start()`), `send(topic: String, payload: PackedByteArray)`. Señal: `error_occurred(message: String)`. La configuración se captura en `start()`.
 
 ## Nodo `ZmqSubscriber`
 

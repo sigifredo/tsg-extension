@@ -30,6 +30,7 @@ ZmqPublisher::ZmqPublisher()
     dropped_ = 0;
     endpoint_ = "tcp://*:5556";
     maxQueue_ = 2;
+    sent_ = 0;
     stopRequested_ = false;
 }
 
@@ -130,6 +131,7 @@ void ZmqPublisher::start()
     }
 
     dropped_ = 0;
+    sent_ = 0;
     stopRequested_ = false;
     alive_ = true;
 
@@ -170,6 +172,7 @@ void ZmqPublisher::_bind_methods()
     ClassDB::bind_method(D_METHOD("stop"), &ZmqPublisher::stop);
     ClassDB::bind_method(D_METHOD("is_running"), &ZmqPublisher::isRunning);
     ClassDB::bind_method(D_METHOD("get_dropped_count"), &ZmqPublisher::droppedCount);
+    ClassDB::bind_method(D_METHOD("get_sent_count"), &ZmqPublisher::sentCount);
     ClassDB::bind_method(D_METHOD("send", "topic", "payload"), &ZmqPublisher::sendMessage);
 
     ClassDB::bind_method(D_METHOD("set_endpoint", "endpoint"), &ZmqPublisher::setEndpoint);
@@ -243,6 +246,8 @@ void ZmqPublisher::runThread(void *context, const std::string &endpoint, bool bi
 
         if (zmq_send(socket, message.payload.data(), message.payload.size(), ZMQ_DONTWAIT) < 0)
             enqueueError(std::string("zmq_send falló: ") + zmq_strerror(zmq_errno()));
+        else
+            sent_++;
     }
 
     zmq_close(socket);

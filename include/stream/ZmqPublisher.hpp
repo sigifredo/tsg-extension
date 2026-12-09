@@ -55,6 +55,13 @@ public:
      */
     void sendMessage(const godot::String &topic, const godot::PackedByteArray &payload);
 
+    /**
+     * Mensajes que el hilo de red entregó a ZeroMQ desde el último `start()`.
+     * Con un suscriptor conectado equivalen a los mensajes enviados; sin él,
+     * ZeroMQ los descarta igual y también cuentan.
+     */
+    int64_t sentCount() const;
+
     void setAutoStart(bool autoStart);
     void setBindSocket(bool bindSocket);
     void setEndpoint(const godot::String &endpoint);
@@ -95,6 +102,7 @@ private:
     int maxQueue_;
     std::deque<Message> messages_;
     mutable std::mutex mutex_;
+    std::atomic<int64_t> sent_;
     std::atomic<bool> stopRequested_;
     std::thread thread_;
 
@@ -116,6 +124,7 @@ inline int64_t ZmqPublisher::droppedCount() const { return dropped_.load(); }
 inline godot::String ZmqPublisher::endpoint() const { return endpoint_; }
 inline bool ZmqPublisher::isRunning() const { return alive_.load(); }
 inline int ZmqPublisher::maxQueue() const { return maxQueue_; }
+inline int64_t ZmqPublisher::sentCount() const { return sent_.load(); }
 inline void ZmqPublisher::setAutoStart(bool autoStart) { autoStart_ = autoStart; }
 inline void ZmqPublisher::setBindSocket(bool bindSocket) { bindSocket_ = bindSocket; }
 inline void ZmqPublisher::setEndpoint(const godot::String &endpoint) { endpoint_ = endpoint; }
