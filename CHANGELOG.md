@@ -6,6 +6,13 @@ El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.c
 
 La versión 1.0.0 no se publicará hasta probar la extensión en Linux, Windows y macOS; mientras tanto se usan versiones 0.x.
 
+## [0.11.0]
+
+### Añadido
+
+- `ZmqPublisher.get_sent_count()`: mensajes que el hilo de red entregó a ZeroMQ desde el último `start()`; permite saber si un publicador está enviando.
+- En macOS, `ZmqPublisher` y `ZmqSubscriber` mantienen una actividad de `NSProcessInfo` (latencia crítica) mientras están activos, para que App Nap no adormezca una aplicación con la ventana oculta o sin foco. La biblioteca de macOS enlaza ahora con Foundation.
+
 ## [0.10.0]
 
 ### Añadido

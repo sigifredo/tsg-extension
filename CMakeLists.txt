@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(TsgExtension LANGUAGES CXX VERSION 0.10.0)
+project(TsgExtension LANGUAGES CXX VERSION 0.11.0)
 
 include(cmake/build.cmake)
 include(cmake/deps.cmake)
