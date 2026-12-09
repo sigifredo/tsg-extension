@@ -16,6 +16,7 @@ cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release   # template_release
 cmake --build build/release -j 4
 ```
 
+- Windows (generador de Visual Studio, multi-config): `-DCMAKE_BUILD_TYPE` se ignora y el tipo se elige con `cmake --build build/release --config Release -j 4`. Con CMake 4 el configure exige `"-DCMAKE_POLICY_VERSION_MINIMUM=3.5"` (libzmq declara un mínimo antiguo; en PowerShell va entre comillas o corta el `3.5`). La DLL queda en `build/<tipo>/bin/<Config>/`, no en `demo/bin/`; `.gdextension` no declara Windows.
 - libzmq 4.3.5 se descarga (FetchContent, necesita red la primera vez) y se compila estática y mínima (sin libsodium, norm, pgm, gssapi ni libbsd); en Linux libstdc++/libgcc también se enlazan estáticas: el `.so` solo depende de libc y libm. No se instala `libzmq` del sistema.
 - La biblioteca se escribe directamente en `demo/bin/` como `libtsg_extension.<plataforma>.<template>.<arch>.<so|dylib>` (Linux `.so`, macOS `.dylib`). Ese nombre debe coincidir con `demo/bin/tsg_extension.gdextension`; `GODOTCPP_SUFFIX` lo define godot-cpp. Los `.so` y `.dylib` están en `.gitignore`.
 - `GODOTCPP_TARGET` se deriva del tipo de build; se puede forzar con `-DGODOTCPP_TARGET=editor`.
